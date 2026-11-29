@@ -6,7 +6,7 @@ The usual JEPA-style planning world model rolls out autoregressively, and that b
 *k*-WM fits any world model with a transformer predictor: the loss target becomes the next $k$ latents instead of one, and at inference one forward pass rolls out $k$ steps. The second tab shows the next-step model for comparison.
 
 <figure class="tabfig">
-<p class="tabs">[<button type="button" class="tab" data-pane="kwm" aria-selected="true"><i>k</i>-WM</button>] [<button type="button" class="tab" data-pane="next" aria-selected="false">next-step</button>] [<button type="button" class="tab replay">replay</button>]</p>
+<p class="tabs"><span role="tablist" aria-label="Model">[<button type="button" class="tab" data-pane="kwm" aria-selected="true"><i>k</i>-WM</button>] [<button type="button" class="tab" data-pane="next" aria-selected="false">next-step</button>]</span> [<button type="button" class="tab replay">replay</button>]</p>
 <div class="pane" data-pane="kwm">{% include fig-kwm-method-kwm.svg %}</div>
 <div class="pane" data-pane="next" hidden>{% include fig-kwm-method-next.svg %}</div>
 <figcaption>Training above, inference below. The <i>c</i> context frames are teacher forced; “reg.” is whatever anti-collapse regularizer the base model uses. A next-step model predicts one latent per call and feeds it back in, so <i>k</i> steps take <i>k</i> calls. <i>k</i>-WM fills the future positions with copies of the last context latent and the future actions, and one call returns all <i>k</i> latents. The loss is averaged over the <i>k</i> steps, with no curriculum.</figcaption>
@@ -15,7 +15,7 @@ The usual JEPA-style planning world model rolls out autoregressively, and that b
 We use $k=8$ and apply it to three families of world models: DINO-WM plans on frozen DINOv2 features, DINO FT fine-tunes DINOv2 end to end, and LeWM trains a small ViT from scratch with SIGReg. Each is compared with its own next-step version, trained identically otherwise.
 
 <figure class="tabfig">
-<p class="tabs">[<button type="button" class="tab" data-pane="dinoft" aria-selected="true">DINO FT</button>] [<button type="button" class="tab" data-pane="lewm" aria-selected="false">LeWM</button>] [<button type="button" class="tab" data-pane="dinowm" aria-selected="false">DINO-WM</button>]</p>
+<p class="tabs"><span role="tablist" aria-label="World model">[<button type="button" class="tab" data-pane="dinoft" aria-selected="true">DINO FT</button>] [<button type="button" class="tab" data-pane="lewm" aria-selected="false">LeWM</button>] [<button type="button" class="tab" data-pane="dinowm" aria-selected="false">DINO-WM</button>]</span></p>
 <div class="pane" data-pane="dinoft">{% include fig-kwm-horizon-dinoft.svg %}</div>
 <div class="pane" data-pane="lewm" hidden>{% include fig-kwm-horizon-lewm.svg %}</div>
 <div class="pane" data-pane="dinowm" hidden>{% include fig-kwm-horizon-dinowm.svg %}</div>

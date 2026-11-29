@@ -36,8 +36,6 @@
     const grown = new ResizeObserver(fades);
     scroll.querySelectorAll(".writeup").forEach((el) => grown.observe(el));
   }
-  scroll.addEventListener("scroll", () => scroll.classList.toggle("scrolled", scroll.scrollTop > 0), { passive: true });
-  if (window.ResizeObserver) new ResizeObserver(sizeReader).observe(list);
   window.addEventListener("resize", sizeReader);
   sizeReader();
 
@@ -492,6 +490,28 @@
     const tabs = [...fig.querySelectorAll("button.tab[data-pane]")];
     const panes = [...fig.querySelectorAll(".pane")];
     const shown = () => fig.querySelector(".pane:not([hidden]) .method");
+    // For screen readers: the row is a tab list (its role is in the markup),
+    // each button a tab that controls its pane, and the arrow keys move
+    // between tabs, as they do in any tab list.
+    tabs.forEach((tab) => {
+      const pane = panes.find((p) => p.dataset.pane === tab.dataset.pane);
+      tab.setAttribute("role", "tab");
+      tab.id = `tab-${tab.dataset.pane}`;
+      if (!pane) return;
+      pane.id = `pane-${tab.dataset.pane}`;
+      pane.setAttribute("role", "tabpanel");
+      pane.setAttribute("aria-labelledby", tab.id);
+      tab.setAttribute("aria-controls", pane.id);
+    });
+    fig.addEventListener("keydown", (e) => {
+      const at = tabs.indexOf(e.target);
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (at < 0 || !step) return;
+      e.preventDefault();
+      const next = tabs[(at + step + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
     fig.addEventListener("click", (e) => {
       const tab = e.target.closest("button.tab");
       if (!tab) return;
