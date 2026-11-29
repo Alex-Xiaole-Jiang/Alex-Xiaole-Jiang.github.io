@@ -67,7 +67,7 @@
 
   const root = document.documentElement;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  // With reduced motion the soup holds still, unless the [animate] switch
+  // With reduced motion the soup holds still, unless the [play] switch
   // (site.js) has set data-motion. Held still, it shows only the loops that
   // have closed below the plane, fading with age as usual but reaching
   // further back, and no particles, as nothing crosses the plane.
@@ -411,29 +411,36 @@
           });
         }
 
-        // colour by direction of travel in tau, over a few points so it doesn't flicker
-        const down = p[3 * ((k + 2) % n) + 2] < p[3 * ((k + n - 2) % n) + 2];
-
+        // A thread takes the colour of its own direction of travel in tau, the
+        // same rule as the dots: it changes colour exactly where the curve
+        // turns, which is where a pair flashed, so a dot always sits on a
+        // thread of its colour. A part that holds the turn is drawn as two.
         for (let i = ageA < 0 ? 1 : 0; i <= m; i += 2) {
-          const s = i === 0 ? 0 : roots[i - 1], e = i === m ? 1 : roots[i];
-          const ageS = s === 0 ? ageA : 0, ageE = e === 1 ? ageB : 0;
-          if (ageS > depth && ageE > depth) continue;
-          const age = Math.min(AGE_BANDS - 1, Math.floor(((ageS + ageE) / 2 / depth) * AGE_BANDS));
-          const band = (down ? AGE_BANDS : 0) + age;
+          const s0 = i === 0 ? 0 : roots[i - 1], e0 = i === m ? 1 : roots[i];
+          const halves = turn > s0 && turn < e0 ? 2 : 1;
+          for (let half = 0; half < halves; half++) {
+            const s = half ? turn : s0, e = half < halves - 1 ? turn : e0;
+            const ageS = tau - bezier(az, cz, bz, s), ageE = tau - bezier(az, cz, bz, e);
+            if (ageS > depth && ageE > depth) continue;
+            const age = Math.max(0, Math.min(AGE_BANDS - 1, Math.floor(((ageS + ageE) / 2 / depth) * AGE_BANDS)));
+            const mid = (s + e) / 2;
+            const down = (1 - mid) * (cz - az) + mid * (bz - cz) < 0;
+            const band = (down ? AGE_BANDS : 0) + age;
 
-          // A part carries on the thread if it starts where the last one
-          // ended, in the same band; otherwise the thread breaks here.
-          if (!(s === 0 && follows && band === lastBand)) endRuns(bands, -1);
-          const x0 = bezier(ax, cx, bx, s), y0 = bezier(ay, cy, by, s);
-          const xc = control(ax, cx, bx, s, e), yc = control(ay, cy, by, s, e);
-          const x1 = bezier(ax, cx, bx, e), y1 = bezier(ay, cy, by, e);
-          part++;
-          // the part lies within the box of its three points
-          eachCopy(Math.min(x0, xc, x1), Math.max(x0, xc, x1), Math.min(y0, yc, y1), Math.max(y0, yc, y1),
-            LINE / 2 / UNIT_PX, (ci, cj) => addPiece(ci, cj, band, part, x0, y0, xc, yc, x1, y1));
-          endRuns(bands, part);
-          if (e === 1) last = k;
-          lastBand = band;
+            // A part carries on the thread if it starts where the last one
+            // ended, in the same band; otherwise the thread breaks here.
+            if (!(s === 0 && follows && band === lastBand)) endRuns(bands, -1);
+            const x0 = bezier(ax, cx, bx, s), y0 = bezier(ay, cy, by, s);
+            const xc = control(ax, cx, bx, s, e), yc = control(ay, cy, by, s, e);
+            const x1 = bezier(ax, cx, bx, e), y1 = bezier(ay, cy, by, e);
+            part++;
+            // the part lies within the box of its three points
+            eachCopy(Math.min(x0, xc, x1), Math.max(x0, xc, x1), Math.min(y0, yc, y1), Math.max(y0, yc, y1),
+              LINE / 2 / UNIT_PX, (ci, cj) => addPiece(ci, cj, band, part, x0, y0, xc, yc, x1, y1));
+            endRuns(bands, part);
+            if (e === 1) last = k;
+            lastBand = band;
+          }
         }
       }
     }
