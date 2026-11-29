@@ -408,15 +408,32 @@ img { max-width: 100%; height: auto; }
   }
   .js .reader .writeup .x { display: none; }
   .js .reader .writeup h2 { padding-right: 3.4rem; }
+  /* While there is more below (.more, site.js), the text fades out along the
+     bottom edge too. The mask's layers: */
+  .reader .scroll {
+    --m-bar: linear-gradient(#000, #000) right top / var(--scrollbar, 0px) 100% no-repeat;
+    --m-top: linear-gradient(transparent, #000 1rem);
+    --m-under: linear-gradient(transparent, #000 0.6rem) right var(--scrollbar, 0px) top var(--close-h) / calc(var(--close-w) + 0.6rem) 100% no-repeat;
+    --m-beside: linear-gradient(to left, transparent, #000 0.6rem) left top / calc(100% - var(--scrollbar, 0px) - var(--close-w)) 100% no-repeat;
+    --m-bottom: linear-gradient(to top, transparent, #000 2.5rem);
+  }
   /* scrollbar ∪ (top fade ∩ (beside the notch ∪ below it)), the notch's edges feathered */
   .reader .scroll.scrolled {
-    --mask:
-      linear-gradient(#000, #000) right top / var(--scrollbar, 0px) 100% no-repeat,
-      linear-gradient(transparent, #000 1rem),
-      linear-gradient(transparent, #000 0.6rem) right var(--scrollbar, 0px) top var(--close-h) / calc(var(--close-w) + 0.6rem) 100% no-repeat,
-      linear-gradient(to left, transparent, #000 0.6rem) left top / calc(100% - var(--scrollbar, 0px) - var(--close-w)) 100% no-repeat;
+    --mask: var(--m-bar), var(--m-top), var(--m-under), var(--m-beside);
     -webkit-mask: var(--mask); -webkit-mask-composite: source-over, source-in, source-over;
     mask: var(--mask); mask-composite: add, intersect, add;
+  }
+  /* scrollbar ∪ bottom fade */
+  .reader .scroll.more {
+    --mask: var(--m-bar), var(--m-bottom);
+    -webkit-mask: var(--mask); -webkit-mask-composite: source-over;
+    mask: var(--mask); mask-composite: add;
+  }
+  /* scrollbar ∪ (bottom fade ∩ the scrolled mask's fades) */
+  .reader .scroll.scrolled.more {
+    --mask: var(--m-bar), var(--m-bottom), var(--m-top), var(--m-under), var(--m-beside);
+    -webkit-mask: var(--mask); -webkit-mask-composite: source-over, source-in, source-in, source-over;
+    mask: var(--mask); mask-composite: add, intersect, intersect, add;
   }
 }
 

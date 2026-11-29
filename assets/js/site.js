@@ -21,6 +21,20 @@
     reader.style.setProperty("--reader-column-limit", `${list.getBoundingClientRect().height + offset}px`);
     // The pane stops at the scrollbar, whose width site.css can't know.
     reader.style.setProperty("--scrollbar", `${scroll.offsetWidth - scroll.clientWidth}px`);
+    fades();
+  }
+  // The box's text fades out along the top edge once it has scrolled, and
+  // along the bottom edge while there is more below (site.css).
+  function fades() {
+    scroll.classList.toggle("scrolled", scroll.scrollTop > 0);
+    scroll.classList.toggle("more", scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 1);
+  }
+  scroll.addEventListener("scroll", fades, { passive: true });
+  if (window.ResizeObserver) {
+    new ResizeObserver(sizeReader).observe(list);
+    // a write-up's height changes as its math and figures draw, or a tab switches
+    const grown = new ResizeObserver(fades);
+    scroll.querySelectorAll(".writeup").forEach((el) => grown.observe(el));
   }
   scroll.addEventListener("scroll", () => scroll.classList.toggle("scrolled", scroll.scrollTop > 0), { passive: true });
   if (window.ResizeObserver) new ResizeObserver(sizeReader).observe(list);
