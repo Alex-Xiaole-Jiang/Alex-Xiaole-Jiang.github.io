@@ -359,89 +359,125 @@
     return 2;
   }
 
-  // Adds one loop's threads, crossings and flashes. A piece's age is how far
-  // below the plane it is; parts younger than 0 are in the future, older than
-  // depth have faded out. `flashes` is null when nothing should flash.
-  function traceLoop(loop, bands, particles, antiparticles, flashes) {
+  // The piece of the curve being traced: from a to b with control c, each
+  // with a height z, and where it turns in tau (-1 if it doesn't). One
+  // record, filled for each piece in turn.
+  const piece = { ax: 0, ay: 0, az: 0, cx: 0, cy: 0, cz: 0, bx: 0, by: 0, bz: 0, turn: -1 };
+
+  function setPiece(loop, k) {
     const p = loop.pts, n = loop.n;
-    let last = -2, lastBand = -1;  // the piece the current thread ends with, -2 if none
-    let part = 0;                  // counts the parts drawn, to tell which runs go on
+    const h = 3 * ((k + n - 1) % n), j = 3 * k, l = 3 * k + 3;  // points k - 1, k, k + 1
+    piece.ax = (p[h] + p[j]) / 2;
+    piece.ay = (p[h + 1] + p[j + 1]) / 2;
+    piece.az = (p[h + 2] + p[j + 2]) / 2;
+    piece.cx = p[j];
+    piece.cy = p[j + 1];
+    piece.cz = p[j + 2];
+    piece.bx = (p[j] + p[l]) / 2;
+    piece.by = (p[j + 1] + p[l + 1]) / 2;
+    piece.bz = (p[j + 2] + p[l + 2]) / 2;
+    const az = piece.az, cz = piece.cz, bz = piece.bz;
+    piece.turn = (cz - az) * (cz - bz) > 0 ? (az - cz) / (az - 2 * cz + bz) : -1;
+  }
+
+  const pieceX = (t) => bezier(piece.ax, piece.cx, piece.bx, t);
+  const pieceY = (t) => bezier(piece.ay, piece.cy, piece.by, t);
+  const pieceZ = (t) => bezier(piece.az, piece.cz, piece.bz, t);
+  // whether the piece is moving up in tau at t: a particle, or its thread
+  const rising = (t) => (1 - t) * (piece.cz - piece.az) + t * (piece.bz - piece.cz) > 0;
+
+  // Where the piece turns in tau, a pair is created (a minimum) or
+  // annihilates (a maximum), and flashes for FLASH after the plane passes.
+  function traceFlash(flashes) {
+    if (piece.turn < 0) return;
+    const since = tau - pieceZ(piece.turn);
+    if (since < 0 || since >= FLASH) return;
+    const x = pieceX(piece.turn), y = pieceY(piece.turn);
+    eachCopy(x, x, y, y, Math.max(FLASH_RADIUS, INK_RADIUS) / UNIT_PX, (ci, cj) => {
+      flashes.push((x + ci * width) * UNIT_PX, (y + cj * height) * UNIT_PX, since / FLASH);
+    });
+  }
+
+  // A dot at each of the piece's crossings, which `crossings` left in `roots`.
+  function traceDots(count, particles, antiparticles) {
+    for (let i = 0; i < count; i++) {
+      const x = pieceX(roots[i]), y = pieceY(roots[i]);
+      const path = rising(roots[i]) ? particles : antiparticles;
+      eachCopy(x, x, y, y, DOT_RADIUS / UNIT_PX, (ci, cj) => {
+        const sx = (x + ci * width) * UNIT_PX, sy = (y + cj * height) * UNIT_PX;
+        path.moveTo(sx + DOT_RADIUS, sy);
+        path.arc(sx, sy, DOT_RADIUS, 0, 2 * Math.PI);
+      });
+    }
+  }
+
+  // The thread being traced: the piece it ends with (-2 if none), the band
+  // of its last part, and a count of the parts drawn, to tell which runs go on.
+  const thread = { last: -2, band: -1, part: 0 };
+
+  // Only the stretches of the piece below the plane are drawn, as threads
+  // are the past only: between its crossings, every other one. A thread
+  // takes the colour of its own direction of travel in tau, the same rule as
+  // the dots: it changes colour exactly where the curve turns, which is
+  // where a pair flashed, so a dot always sits on a thread of its colour. A
+  // stretch that holds the turn is drawn as two parts.
+  function traceThreads(k, count, bands) {
+    const follows = thread.last === k - 1;
+    thread.last = -2;
+    for (let i = tau < piece.az ? 1 : 0; i <= count; i += 2) {
+      const s = i === 0 ? 0 : roots[i - 1], e = i === count ? 1 : roots[i];
+      if (piece.turn > s && piece.turn < e) {
+        tracePart(k, s, piece.turn, follows, bands);
+        tracePart(k, piece.turn, e, follows, bands);
+      } else {
+        tracePart(k, s, e, follows, bands);
+      }
+    }
+  }
+
+  // The part of the piece from s to e, which is again a quadratic. Its age is
+  // how far below the plane it is; older than depth, it has faded out.
+  function tracePart(k, s, e, follows, bands) {
+    const ageS = tau - pieceZ(s), ageE = tau - pieceZ(e);
+    if (ageS > depth && ageE > depth) return;
+    const age = Math.max(0, Math.min(AGE_BANDS - 1, Math.floor(((ageS + ageE) / 2 / depth) * AGE_BANDS)));
+    const band = (rising((s + e) / 2) ? 0 : AGE_BANDS) + age;
+
+    // A part carries on the thread if it starts where the last one
+    // ended, in the same band; otherwise the thread breaks here.
+    if (!(s === 0 && follows && band === thread.band)) endRuns(bands, -1);
+    const x0 = pieceX(s), y0 = pieceY(s);
+    const xc = control(piece.ax, piece.cx, piece.bx, s, e), yc = control(piece.ay, piece.cy, piece.by, s, e);
+    const x1 = pieceX(e), y1 = pieceY(e);
+    const part = ++thread.part;
+    // the part lies within the box of its three points
+    eachCopy(Math.min(x0, xc, x1), Math.max(x0, xc, x1), Math.min(y0, yc, y1), Math.max(y0, yc, y1),
+      LINE / 2 / UNIT_PX, (ci, cj) => addPiece(ci, cj, band, part, x0, y0, xc, yc, x1, y1));
+    endRuns(bands, part);
+    if (e === 1) thread.last = k;
+    thread.band = band;
+  }
+
+  // Adds one loop's flashes, crossings and threads, piece by piece, skipping
+  // the blocks nowhere near the plane. `flashes` is null when nothing should
+  // flash.
+  function traceLoop(loop, bands, particles, antiparticles, flashes) {
+    thread.last = -2;
+    thread.band = -1;
+    thread.part = 0;
 
     for (let b = 0; b < loop.blockLo.length; b++) {
       if (loop.blockLo[b] > tau || loop.blockHi[b] < tau - depth) continue;
-      const end = Math.min(n, (b + 1) * BLOCK);
+      const end = Math.min(loop.n, (b + 1) * BLOCK);
       for (let k = b * BLOCK; k < end; k++) {
-        const h = 3 * ((k + n - 1) % n), j = 3 * k, l = 3 * k + 3;  // points k - 1, k, k + 1
-        const ax = (p[h] + p[j]) / 2, ay = (p[h + 1] + p[j + 1]) / 2;
-        const cx = p[j], cy = p[j + 1];
-        const bx = (p[j] + p[l]) / 2, by = (p[j + 1] + p[l + 1]) / 2;
-        const az = (p[h + 2] + p[j + 2]) / 2, cz = p[j + 2], bz = (p[j + 2] + p[l + 2]) / 2;
-        const ageA = tau - az, ageB = tau - bz;
-        const follows = last === k - 1;
-        last = -2;
-
-        // Where the piece turns in tau, a pair is created (a minimum) or
-        // annihilates (a maximum), and flashes for FLASH after the plane passes.
-        const turn = (cz - az) * (cz - bz) > 0 ? (az - cz) / (az - 2 * cz + bz) : -1;
-        if (flashes && turn >= 0) {
-          const since = tau - bezier(az, cz, bz, turn);
-          if (since >= 0 && since < FLASH) {
-            const x = bezier(ax, cx, bx, turn), y = bezier(ay, cy, by, turn);
-            eachCopy(x, x, y, y, Math.max(FLASH_RADIUS, INK_RADIUS) / UNIT_PX, (ci, cj) => {
-              flashes.push((x + ci * width) * UNIT_PX, (y + cj * height) * UNIT_PX, since / FLASH);
-            });
-          }
-        }
-
-        const m = crossings(az, cz, bz, turn);
-        if (m === 0 && (ageA < 0 || (ageA > depth && ageB > depth))) continue;
-
-        // Each crossing gets a dot, and only the parts of the piece below the
-        // plane are drawn, as threads are the past only. Each part of a
-        // quadratic is again a quadratic.
-        for (let i = 0; i < m; i++) {
-          const t = roots[i];
-          const x = bezier(ax, cx, bx, t), y = bezier(ay, cy, by, t);
-          const up = (1 - t) * (cz - az) + t * (bz - cz) > 0;
-          const path = up ? particles : antiparticles;
-          eachCopy(x, x, y, y, DOT_RADIUS / UNIT_PX, (ci, cj) => {
-            const sx = (x + ci * width) * UNIT_PX, sy = (y + cj * height) * UNIT_PX;
-            path.moveTo(sx + DOT_RADIUS, sy);
-            path.arc(sx, sy, DOT_RADIUS, 0, 2 * Math.PI);
-          });
-        }
-
-        // A thread takes the colour of its own direction of travel in tau, the
-        // same rule as the dots: it changes colour exactly where the curve
-        // turns, which is where a pair flashed, so a dot always sits on a
-        // thread of its colour. A part that holds the turn is drawn as two.
-        for (let i = ageA < 0 ? 1 : 0; i <= m; i += 2) {
-          const s0 = i === 0 ? 0 : roots[i - 1], e0 = i === m ? 1 : roots[i];
-          const halves = turn > s0 && turn < e0 ? 2 : 1;
-          for (let half = 0; half < halves; half++) {
-            const s = half ? turn : s0, e = half < halves - 1 ? turn : e0;
-            const ageS = tau - bezier(az, cz, bz, s), ageE = tau - bezier(az, cz, bz, e);
-            if (ageS > depth && ageE > depth) continue;
-            const age = Math.max(0, Math.min(AGE_BANDS - 1, Math.floor(((ageS + ageE) / 2 / depth) * AGE_BANDS)));
-            const mid = (s + e) / 2;
-            const down = (1 - mid) * (cz - az) + mid * (bz - cz) < 0;
-            const band = (down ? AGE_BANDS : 0) + age;
-
-            // A part carries on the thread if it starts where the last one
-            // ended, in the same band; otherwise the thread breaks here.
-            if (!(s === 0 && follows && band === lastBand)) endRuns(bands, -1);
-            const x0 = bezier(ax, cx, bx, s), y0 = bezier(ay, cy, by, s);
-            const xc = control(ax, cx, bx, s, e), yc = control(ay, cy, by, s, e);
-            const x1 = bezier(ax, cx, bx, e), y1 = bezier(ay, cy, by, e);
-            part++;
-            // the part lies within the box of its three points
-            eachCopy(Math.min(x0, xc, x1), Math.max(x0, xc, x1), Math.min(y0, yc, y1), Math.max(y0, yc, y1),
-              LINE / 2 / UNIT_PX, (ci, cj) => addPiece(ci, cj, band, part, x0, y0, xc, yc, x1, y1));
-            endRuns(bands, part);
-            if (e === 1) last = k;
-            lastBand = band;
-          }
-        }
+        setPiece(loop, k);
+        if (flashes) traceFlash(flashes);
+        const count = crossings(piece.az, piece.cz, piece.bz, piece.turn);
+        // nothing else to draw of a piece wholly in the future, or faded out
+        const ageA = tau - piece.az, ageB = tau - piece.bz;
+        if (count === 0 && (ageA < 0 || (ageA > depth && ageB > depth))) continue;
+        traceDots(count, particles, antiparticles);
+        traceThreads(k, count, bands);
       }
     }
     endRuns(bands, -1);
