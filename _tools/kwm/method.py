@@ -49,15 +49,22 @@ def boxes(p):
 def recolour(p):
     bx = boxes(p)
 
-    def text(m):
-        tag = m.group(0)
+    def inside(tag):
         x, y = float(re.search(r' x="([-\d.]+)"', tag).group(1)), float(re.search(r' y="([-\d.]+)"', tag).group(1))
         size = float(re.search(r'font-size="([\d.]+)"', tag).group(1))
         y -= 0.35 * size   # the middle of the x-height, not the baseline
-        inside = any(bx0 <= x <= bx0 + bw and by0 <= y <= by0 + bh for bx0, by0, bw, bh in bx)
-        return tag if inside else tag.replace('fill="black"', 'fill="currentColor"')
+        return any(bx0 <= x <= bx0 + bw and by0 <= y <= by0 + bh for bx0, by0, bw, bh in bx)
+
+    def text(m):
+        tag = m.group(0)
+        return tag if inside(tag) else tag.replace('fill="black"', 'fill="currentColor"')
+
+    def bare(m):   # no fill of its own, so it would inherit the page colour from the root
+        tag = m.group(0)
+        return tag[:-1] + ' fill="black">' if inside(tag) else tag
 
     p = re.sub(r'<text [^>]*fill="black"[^>]*>', text, p)
+    p = re.sub(r'<text (?![^>]*fill=)[^>]*>', bare, p)
     p = p.replace('stroke="#53636f"', 'stroke="currentColor" stroke-opacity="0.7"')
     p = re.sub(r' font-family="[^"]*"', "", p)
     p = re.sub(r'(<text [^>]*>)\([a-d]\) ', r"\1", p)   # drop the paper's panel letters from the titles

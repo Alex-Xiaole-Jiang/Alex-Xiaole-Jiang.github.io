@@ -52,7 +52,7 @@
 <text x="398.0" y="62" font-style="italic" font-size="25.0" text-anchor="middle" fill="currentColor">c = 3</text>
 <rect class="pred-block" x="234" y="252" width="464" height="68" rx="2.5" fill="#e2edf3" stroke="#849eaf" stroke-width="1.6"/>
 <text x="267.62" y="293" font-size="25.0" text-anchor="start" fill="black" font-weight="normal">Causal transformer predictor</text>
-<text x="597.5" y="293" font-style="italic" font-size="25.0">T<tspan x="615.17" y="300" font-size="65%">θ</tspan><tspan x="618.17" y="280" font-size="65%" font-style="normal">1<tspan font-style="normal">-step</tspan></tspan></text>
+<text x="597.5" y="293" font-style="italic" font-size="25.0" fill="black">T<tspan x="615.17" y="300" font-size="65%">θ</tspan><tspan x="618.17" y="280" font-size="65%" font-style="normal">1<tspan font-style="normal">-step</tspan></tspan></text>
 <path d="M315.6,331.84 L376.4,356.16" fill="none" stroke="#82639e" stroke-width="1.8" marker-end="url(#m-pred-next)"/>
 <rect x="362" y="370" width="72" height="72" rx="2.5" fill="#e1d3ee" stroke="#8967a6" stroke-width="1.6"/>
 <g transform="translate(401.0,394) rotate(-54) scale(0.85)">
@@ -118,7 +118,7 @@
 <text x="288.0" y="62" font-style="italic" font-size="25.0" text-anchor="middle" fill="currentColor">c = 3</text>
 <rect class="pred-block pulse-c" x="234" y="252" width="478" height="68" rx="2.5" fill="#e2edf3" stroke="#849eaf" stroke-width="1.6"/>
 <text x="274.62" y="293" font-size="25.0" text-anchor="start" fill="black" font-weight="normal">Causal transformer predictor</text>
-<text x="604.5" y="293" font-style="italic" font-size="25.0">T<tspan x="622.17" y="300" font-size="65%">θ</tspan><tspan x="625.17" y="280" font-size="65%" font-style="normal">1<tspan font-style="normal">-step</tspan></tspan></text>
+<text x="604.5" y="293" font-style="italic" font-size="25.0" fill="black">T<tspan x="622.17" y="300" font-size="65%">θ</tspan><tspan x="625.17" y="280" font-size="65%" font-style="normal">1<tspan font-style="normal">-step</tspan></tspan></text>
 </g>
 <g class="ms" data-ms="c1">
 <path d="M284.0,331.84 L284.0,356.16" fill="none" stroke="#82639e" stroke-width="1.8" marker-end="url(#m-pred-next)"/>

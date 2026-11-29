@@ -75,7 +75,7 @@
 <text x="1376.0" y="61" font-size="25.0" text-anchor="middle" fill="#b28a45"><tspan font-style="italic">k</tspan><tspan>&#160;steps (repeat last latent)</tspan></text>
 <rect class="pred-block" x="984" y="252" width="792" height="68" rx="2.5" fill="#e2edf3" stroke="#849eaf" stroke-width="1.6"/>
 <text x="1181.62" y="293" font-size="25.0" text-anchor="start" fill="black" font-weight="normal">Causal transformer predictor</text>
-<text x="1511.5" y="293" font-style="italic" font-size="25.0">T<tspan x="1529.17" y="300" font-size="65%">θ</tspan><tspan x="1532.17" y="280" font-size="65%" font-style="italic">k<tspan font-style="normal">-step</tspan></tspan></text>
+<text x="1511.5" y="293" font-style="italic" font-size="25.0" fill="black">T<tspan x="1529.17" y="300" font-size="65%">θ</tspan><tspan x="1532.17" y="280" font-size="65%" font-style="italic">k<tspan font-style="normal">-step</tspan></tspan></text>
 <path d="M1065.6,331.84 L1126.4,356.16" fill="none" stroke="#82639e" stroke-width="1.8" marker-end="url(#m-pred-kwm)"/>
 <rect x="1112" y="370" width="72" height="72" rx="2.5" fill="#e1d3ee" stroke="#8967a6" stroke-width="1.6"/>
 <g transform="translate(1151.0,394) rotate(-24) scale(0.85)">
@@ -190,7 +190,7 @@
 <text x="1376.0" y="61" font-size="25.0" text-anchor="middle" fill="#b28a45"><tspan font-style="italic">k</tspan><tspan>&#160;steps (repeat last latent)</tspan></text>
 <rect class="pred-block pulse-d" x="984" y="252" width="792" height="68" rx="2.5" fill="#e2edf3" stroke="#849eaf" stroke-width="1.6"/>
 <text x="1181.62" y="293" font-size="25.0" text-anchor="start" fill="black" font-weight="normal">Causal transformer predictor</text>
-<text x="1511.5" y="293" font-style="italic" font-size="25.0">T<tspan x="1529.17" y="300" font-size="65%">θ</tspan><tspan x="1532.17" y="280" font-size="65%" font-style="italic">k<tspan font-style="normal">-step</tspan></tspan></text>
+<text x="1511.5" y="293" font-style="italic" font-size="25.0" fill="black">T<tspan x="1529.17" y="300" font-size="65%">θ</tspan><tspan x="1532.17" y="280" font-size="65%" font-style="italic">k<tspan font-style="normal">-step</tspan></tspan></text>
 </g>
 <g class="ms" data-ms="d1">
 <path d="M1065.6,331.84 L1126.4,356.16" fill="none" stroke="#82639e" stroke-width="1.8" marker-end="url(#m-pred-kwm)"/>
