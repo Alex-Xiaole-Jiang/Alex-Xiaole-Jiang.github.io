@@ -375,12 +375,13 @@ img { max-width: 100%; height: auto; }
   margin: calc(var(--top) - var(--gap)) calc(-1 * (var(--bar-gap) + var(--scrollbar, 0px))) 1rem calc(-1 * var(--gap));
   min-width: 0;
 }
-/* The box fits the text, capped by the viewport (the pane's fade ends --top
-   above its bottom) and by the middle column (--reader-column-limit, site.js). */
+/* The box fits the text, capped by the viewport (it ends as far from the
+   bottom as it starts from the top) and by the middle column
+   (--reader-column-limit, site.js). */
 .reader .scroll {
   padding: var(--gap) var(--bar-gap) var(--gap) var(--box-left);
-  max-height: min(calc(100vh - 2 * var(--top) + var(--gap) - var(--feather)), var(--reader-column-limit, 100vh));
-  max-height: min(calc(100dvh - 2 * var(--top) + var(--gap) - var(--feather)), var(--reader-column-limit, 100dvh));
+  max-height: min(calc(100vh - 2 * var(--top) + 2 * var(--gap)), var(--reader-column-limit, 100vh));
+  max-height: min(calc(100dvh - 2 * var(--top) + 2 * var(--gap)), var(--reader-column-limit, 100dvh));
   overflow-y: auto;
   scrollbar-gutter: stable;   /* so --scrollbar can be measured before anything scrolls */
 }
@@ -399,8 +400,8 @@ img { max-width: 100%; height: auto; }
   }
   .list > .scroll {
     padding: var(--gap) var(--bar-gap) var(--gap) var(--box-left);
-    max-height: calc(100vh - 2 * var(--top) + var(--gap) - var(--feather));
-    max-height: calc(100dvh - 2 * var(--top) + var(--gap) - var(--feather));
+    max-height: calc(100vh - 2 * var(--top) + 2 * var(--gap));
+    max-height: calc(100dvh - 2 * var(--top) + 2 * var(--gap));
     overflow-y: auto;
     scrollbar-gutter: stable;
   }
