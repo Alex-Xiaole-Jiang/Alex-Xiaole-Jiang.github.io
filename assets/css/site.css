@@ -18,7 +18,7 @@
   --dots: #777;
   --link: #2b4f81;       /* links stay this color once visited too */
   --title: #1d5663;      /* paper titles: teal */
-  --red: #a83a2e;        /* brick, not signal red: quieter beside the walnut */
+  --red: #a83a2e;        /* brick, not signal red: quieter beside the rust */
   --box: #eae7e1;        /* entry with a write-up */
   --box-hover: #e3e1db;
   --box-open: #dddbd5;
@@ -26,8 +26,8 @@
   --photo-bg: #e3e1db;
   --rule: 1px dotted #888;
   /* the background's particles and antiparticles (assets/js/qft.js) */
-  --field-plus: #63452c;   /* walnut */
-  --field-minus: #002b36;  /* deep slate */
+  --field-plus: #9a4a1c;   /* rust: warm and cool, as on the dark theme, so that */
+  --field-minus: #1f5f8b;  /* blue: a thread faded to a hairline keeps its hue  */
   --creation-cursor: url("../img/creation-cursor.svg?v=plain-math-1") 8 7, default;
   --glass: 55%;          /* how much of the page colour the text's frosted ground has */
   --frost: 6px;          /* how far the ground is blurred; readability comes from both */
