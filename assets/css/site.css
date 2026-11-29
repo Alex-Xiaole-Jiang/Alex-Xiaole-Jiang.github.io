@@ -131,7 +131,9 @@ body {
 /* The text columns sit on frosted glass: a see-through, blurred pane whose
    edge feathers into the background. Browsers without color-mix get it
    opaque. Phones don't draw the background, so they need none, and below
-   109em the write-up opens inside the list, on its pane. */
+   109em the write-up opens inside the list, on its pane. From 109em the list
+   and the write-up each scroll in a box of their own (further down), and
+   their panes are fitted to those boxes. */
 :root {
   --feather: 1.75rem;    /* how far the pane fades in from its edge */
   --edge-x: linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
@@ -142,7 +144,7 @@ body {
   :root { --phone-pad: 2rem; }   /* the panes reach 2rem past the text; room for that */
   .me, .list { z-index: 0; }
   .list { position: relative; }
-  .me::before, .list::before {
+  .me::before, .list::before, .reader.is-open::before {
     content: ""; position: absolute; inset: -2rem; z-index: -1; pointer-events: none;
     background: var(--bg);
     background: color-mix(in srgb, var(--bg) var(--glass), transparent);
@@ -157,15 +159,10 @@ body {
   .list::before { top: 0; --edge: var(--edge-x), linear-gradient(to top, transparent, #000 var(--feather)); }
 }
 @media (min-width: 109em) {
-  .reader.is-open::before {
-    content: ""; position: absolute; z-index: -1; pointer-events: none;
-    /* a feather past the box on three sides; on the right the fade starts at the bar */
-    inset: calc(-1 * var(--feather)) calc(var(--scrollbar, 0px) - var(--feather)) calc(-1 * var(--feather)) calc(-1 * var(--feather));
-    background: var(--bg);
-    background: color-mix(in srgb, var(--bg) var(--glass), transparent);
-    -webkit-backdrop-filter: blur(var(--frost)); backdrop-filter: blur(var(--frost));
-    -webkit-mask-image: var(--edge); -webkit-mask-composite: source-in;
-    mask-image: var(--edge); mask-composite: intersect;
+  /* A feather past the box above and below, and 2rem past the text on the
+     left, as everywhere; on the right the fade starts at the scrollbar. */
+  .list::before, .reader.is-open::before {
+    inset: calc(-1 * var(--feather)) calc(var(--scrollbar, 0px) - var(--feather)) calc(-1 * var(--feather)) calc(var(--box-left) - 2rem);
   }
 }
 /* Safari < 18 (prefixed property only) doesn't blur behind a masked element,
@@ -184,7 +181,7 @@ body {
     .list::after { top: 0; }
   }
   @media (min-width: 109em) {
-    .reader.is-open::after { inset: 0 var(--scrollbar, 0px) 0 0; }
+    .list::after, .reader.is-open::after { inset: 0 var(--scrollbar, 0px) 0 calc(var(--box-left) - var(--gap)); }
   }
   @media not all and (min-width: 109em) {
     .reader.is-open::after { content: none; }
@@ -363,12 +360,13 @@ img { max-width: 100%; height: auto; }
 }
 
 /* right column: the open write-up, scrolling in a box of its own. The box is
-   the solid part of the frosted pane, --gap past the text, with the scrollbar
-   --bar-gap from it. The pane (at 109em, above) reaches a feather past the
-   box, so the fade lies outside the bar's track. site.js measures the bar's
-   width into --scrollbar. */
+   the solid part of the frosted pane, --gap past the text above and below and
+   --box-left on the left, with the scrollbar --bar-gap from the text. The pane
+   (at 109em, above) reaches a feather past the box, so the fade lies outside
+   the bar's track. site.js measures the bar's width into --scrollbar. */
 .reader {
   --gap: 0.25rem;
+  --box-left: var(--gap);
   --bar-gap: 0.5rem;
   position: sticky;
   top: calc(var(--top) - var(--gap));
@@ -380,11 +378,32 @@ img { max-width: 100%; height: auto; }
 /* The box fits the text, capped by the viewport (the pane's fade ends --top
    above its bottom) and by the middle column (--reader-column-limit, site.js). */
 .reader .scroll {
-  padding: var(--gap) var(--bar-gap) var(--gap) var(--gap);
+  padding: var(--gap) var(--bar-gap) var(--gap) var(--box-left);
   max-height: min(calc(100vh - 2 * var(--top) + var(--gap) - var(--feather)), var(--reader-column-limit, 100vh));
   max-height: min(calc(100dvh - 2 * var(--top) + var(--gap) - var(--feather)), var(--reader-column-limit, 100dvh));
   overflow-y: auto;
   scrollbar-gutter: stable;   /* so --scrollbar can be measured before anything scrolls */
+}
+/* With three columns up the middle one is the same kind of box, capped by the
+   viewport alone, so the two end level and the page itself has nothing to
+   scroll. Its sides are --bleed past the text, which is how far the gray
+   entries reach: a scrolling box would cut them off at its edge. */
+@media (min-width: 109em) {
+  .list {
+    --gap: 0.25rem;
+    --box-left: var(--bleed);
+    --bar-gap: var(--bleed);
+    position: sticky;
+    top: calc(var(--top) - var(--gap));
+    margin: calc(var(--top) - var(--gap)) calc(-1 * (var(--bar-gap) + var(--scrollbar, 0px))) 0 calc(-1 * var(--box-left));
+  }
+  .list > .scroll {
+    padding: var(--gap) var(--bar-gap) var(--gap) var(--box-left);
+    max-height: calc(100vh - 2 * var(--top) + var(--gap) - var(--feather));
+    max-height: calc(100dvh - 2 * var(--top) + var(--gap) - var(--feather));
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
 }
 /* Chrome (seen in 131 and 144) leaves unpainted a text run that lies wholly within
    the first few pixels of this box when it has scrollbar-gutter: stable, such as
@@ -409,8 +428,9 @@ img { max-width: 100%; height: auto; }
   .js .reader .writeup .x { display: none; }
   .js .reader .writeup h2 { padding-right: 3.4rem; }
   /* While there is more below (.more, site.js), the text fades out along the
-     bottom edge too. The mask's layers: */
-  .reader .scroll {
+     bottom edge too, and the list's box fades the same way at both ends. The
+     mask's layers: */
+  .reader .scroll, .list > .scroll {
     --m-bar: linear-gradient(#000, #000) right top / var(--scrollbar, 0px) 100% no-repeat;
     --m-top: linear-gradient(transparent, #000 1rem);
     --m-under: linear-gradient(transparent, #000 0.6rem) right var(--scrollbar, 0px) top var(--close-h) / calc(var(--close-w) + 0.6rem) 100% no-repeat;
@@ -424,7 +444,7 @@ img { max-width: 100%; height: auto; }
     mask: var(--mask); mask-composite: add, intersect, add;
   }
   /* scrollbar ∪ bottom fade */
-  .reader .scroll.more {
+  .reader .scroll.more, .list > .scroll.more {
     --mask: var(--m-bar), var(--m-bottom);
     -webkit-mask: var(--mask); -webkit-mask-composite: source-over;
     mask: var(--mask); mask-composite: add;
@@ -434,6 +454,17 @@ img { max-width: 100%; height: auto; }
     --mask: var(--m-bar), var(--m-bottom), var(--m-top), var(--m-under), var(--m-beside);
     -webkit-mask: var(--mask); -webkit-mask-composite: source-over, source-in, source-in, source-over;
     mask: var(--mask); mask-composite: add, intersect, intersect, add;
+  }
+  /* the list has no [close] to go around: scrollbar ∪ top fade, or ∪ (top ∩ bottom) */
+  .list > .scroll.scrolled {
+    --mask: var(--m-bar), var(--m-top);
+    -webkit-mask: var(--mask); -webkit-mask-composite: source-over;
+    mask: var(--mask); mask-composite: add;
+  }
+  .list > .scroll.scrolled.more {
+    --mask: var(--m-bar), var(--m-top), var(--m-bottom);
+    -webkit-mask: var(--mask); -webkit-mask-composite: source-over, source-in;
+    mask: var(--mask); mask-composite: add, intersect;
   }
 }
 

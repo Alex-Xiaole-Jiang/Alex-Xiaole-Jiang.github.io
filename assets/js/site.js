@@ -10,34 +10,38 @@
   const docked = window.matchMedia("(min-width: 109em)");
   const reader = document.getElementById("reader");
   const scroll = reader.querySelector(".scroll");   // the write-up scrolls in here
+  const list = document.querySelector(".list");
+  const listScroll = list.querySelector(".scroll");   // and, docked, the list in here
+  const boxes = [[reader, scroll], [list, listScroll]];
   let current = null;
 
-  const list = document.querySelector(".list");
-  function sizeReader() {
+  function sizeColumns() {
     if (!docked.matches) return;
-    // The box starts its padding's width above the middle column's text, so
-    // with that added, its bottom stops at the column's end.
-    const offset = parseFloat(getComputedStyle(scroll).paddingTop);
-    reader.style.setProperty("--reader-column-limit", `${list.getBoundingClientRect().height + offset}px`);
-    // The pane stops at the scrollbar, whose width site.css can't know.
-    reader.style.setProperty("--scrollbar", `${scroll.offsetWidth - scroll.clientWidth}px`);
+    // The write-up's box is no taller than the list's.
+    reader.style.setProperty("--reader-column-limit", `${list.getBoundingClientRect().height}px`);
+    // Each pane stops at its scrollbar, whose width site.css can't know.
+    boxes.forEach(([column, box]) => column.style.setProperty("--scrollbar", `${box.offsetWidth - box.clientWidth}px`));
     fades();
   }
-  // The box's text fades out along the top edge once it has scrolled, and
+  // A box's text fades out along the top edge once it has scrolled, and
   // along the bottom edge while there is more below (site.css).
   function fades() {
-    scroll.classList.toggle("scrolled", scroll.scrollTop > 0);
-    scroll.classList.toggle("more", scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 1);
+    boxes.forEach(([, box]) => {
+      box.classList.toggle("scrolled", box.scrollTop > 0);
+      box.classList.toggle("more", box.scrollTop + box.clientHeight < box.scrollHeight - 1);
+    });
   }
-  scroll.addEventListener("scroll", fades, { passive: true });
+  boxes.forEach(([, box]) => box.addEventListener("scroll", fades, { passive: true }));
   if (window.ResizeObserver) {
-    new ResizeObserver(sizeReader).observe(list);
-    // a write-up's height changes as its math and figures draw, or a tab switches
+    new ResizeObserver(sizeColumns).observe(list);
+    // What a box holds changes height without the box doing so: a write-up
+    // as its math and figures draw or a tab switches, the list as a section
+    // folds or a bibtex opens.
     const grown = new ResizeObserver(fades);
-    scroll.querySelectorAll(".writeup").forEach((el) => grown.observe(el));
+    [...scroll.querySelectorAll(".writeup"), ...listScroll.children].forEach((el) => grown.observe(el));
   }
-  window.addEventListener("resize", sizeReader);
-  sizeReader();
+  window.addEventListener("resize", sizeColumns);
+  sizeColumns();
 
   const writeup = (id) => {
     const el = id && document.getElementById(id);
@@ -82,7 +86,7 @@
     current = id;
     if (docked.matches) {
       scroll.scrollTop = 0;
-      sizeReader();   // the scrollbar may have just appeared
+      sizeColumns();   // the scrollbar may have just appeared
     }
     remember(asked ? null : id);
     if (!asked) return;
@@ -193,7 +197,7 @@
 
   const onLayoutChange = () => {
     if (current) place(writeup(current));
-    sizeReader();
+    sizeColumns();
   };
   if (docked.addEventListener) docked.addEventListener("change", onLayoutChange);
   else docked.addListener(onLayoutChange);   // Safari < 14
@@ -214,14 +218,9 @@
   if (writeup(start)) {
     open(start);
     setHash("");
-    // Docked, an entry already on screen stays put: the other two columns
-    // are sticky, so the small scroll the page allows would only shift the
-    // list past them.
-    const toEntry = () => {
-      const b = entry(start).getBoundingClientRect();
-      if (docked.matches && b.top >= 0 && b.bottom <= innerHeight) return;
-      entry(start).scrollIntoView();
-    };
+    // Docked, the list scrolls in its own box, just far enough to show the
+    // entry; one already in view stays put.
+    const toEntry = () => entry(start).scrollIntoView(docked.matches ? { block: "nearest" } : undefined);
     toEntry();
     window.addEventListener("load", () => {
       toEntry();   // again, as the fonts may have reflowed the page
@@ -512,6 +511,7 @@
       }
     });
   });
+})();
 
 // A click on "email" copies the address; mailto stays for modified clicks, no JS, or no clipboard.
 (() => {
@@ -527,5 +527,4 @@
       }, () => { location.href = a.href; });
     });
   });
-})();
 })();
