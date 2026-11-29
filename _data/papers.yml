@@ -51,11 +51,14 @@
         website: https://www.yourownrobot.ai/
         arXiv: https://arxiv.org/abs/2602.11150
       bibtex: |
-        @article{anjaria2026yor,
-          title   = {YOR: Your Own Mobile Manipulator for Generalizable Robotics},
-          author  = {Anjaria, M. H. and Erciyes, M. E. and Ghatnekar, V. and Navarkar, N. and Etukuru, H. and Jiang, X. and Patel, K. and Kabra, D. and Wojno, N. and Prayage, R. A. and Chintala, S. and Pinto, L. and Shafiullah, N. M. M. and Cui, Z. J.},
-          journal = {arXiv preprint arXiv:2602.11150},
-          year    = {2026}
+        @misc{anjaria2026yor,
+          title         = {{YOR}: Your Own Mobile Manipulator for Generalizable Robotics},
+          author        = {Anjaria, Manan H. and Erciyes, Mehmet Enes and Ghatnekar, Vedant and Navarkar, Neha and Etukuru, Haritheja and Jiang, Xiaole and Patel, Kanad and Kabra, Dhawal and Wojno, Nicholas and Prayage, Radhika Ajay and Chintala, Soumith and Pinto, Lerrel and Shafiullah, Nur Muhammad Mahi and Cui, Zichen Jeff},
+          year          = {2026},
+          eprint        = {2602.11150},
+          archivePrefix = {arXiv},
+          primaryClass  = {cs.RO},
+          url           = {https://www.yourownrobot.ai/}
         }
 
 - section: Physics
