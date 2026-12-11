@@ -245,6 +245,10 @@ img { max-width: 100%; height: auto; }
   }
   /* the bar's room is kept only once site.js can measure it, or it would come out of the column */
   .js .me > .scroll { scrollbar-gutter: stable; }
+}
+/* Beside a list that scrolls in a box (three columns) the column fades as
+   that box does. */
+@media screen and (min-width: 109em) {
   .me > .scroll.scrolled, .me > .scroll.more {
     -webkit-mask: var(--mask); -webkit-mask-composite: source-over;
     mask: var(--mask); mask-composite: add;
@@ -256,6 +260,18 @@ img { max-width: 100%; height: auto; }
     -webkit-mask-composite: source-over, source-in;
     mask-composite: add, intersect;
   }
+}
+/* Beside a list that runs with the page (two columns) it does as the list
+   does: no fades, and it runs to the window's bottom, with some room under
+   the last line once scrolled to. The pane keeps to the text. */
+@media screen and (min-width: 57em) and (max-width: 108.99em) {
+  .me { --end: 1.5rem; }
+  .me > .scroll {
+    padding-bottom: calc(var(--gap) + var(--end));
+    max-height: calc(100vh - var(--top) + var(--gap));
+    max-height: calc(100dvh - var(--top) + var(--gap));
+  }
+  .me::before { bottom: calc(var(--gap) + var(--end) - 2rem); }
 }
 /* Stacked above the list, the name block isn't a box: its parts lie straight on the header's grid. */
 @media not all and (min-width: 57em) { .me > .scroll { display: contents; } }
