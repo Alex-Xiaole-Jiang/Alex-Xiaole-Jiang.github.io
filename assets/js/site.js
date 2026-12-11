@@ -12,14 +12,16 @@
   const scroll = reader.querySelector(".scroll");   // the write-up scrolls in here
   const list = document.querySelector(".list");
   const listScroll = list.querySelector(".scroll");   // and, docked, the list in here
-  const boxes = [[reader, scroll], [list, listScroll]];
+  const me = document.querySelector(".me");
+  const meScroll = me.querySelector(".scroll");   // and the left column in here, beside the list
+  const boxes = [[reader, scroll], [list, listScroll], [me, meScroll]];
   let current = null;
 
   function sizeColumns() {
-    if (!docked.matches) return;
     // The write-up's box is no taller than the list's.
-    reader.style.setProperty("--reader-column-limit", `${list.getBoundingClientRect().height}px`);
+    if (docked.matches) reader.style.setProperty("--reader-column-limit", `${list.getBoundingClientRect().height}px`);
     // Each pane stops at its scrollbar, whose width site.css can't know.
+    // (Nothing to measure where a column isn't a box: 0px.)
     boxes.forEach(([column, box]) => column.style.setProperty("--scrollbar", `${box.offsetWidth - box.clientWidth}px`));
     fades();
   }
@@ -38,7 +40,7 @@
     // as its math and figures draw or a tab switches, the list as a section
     // folds or a bibtex opens.
     const grown = new ResizeObserver(fades);
-    [...scroll.querySelectorAll(".writeup"), ...listScroll.children].forEach((el) => grown.observe(el));
+    [...scroll.querySelectorAll(".writeup"), ...listScroll.children, ...meScroll.children].forEach((el) => grown.observe(el));
   }
   window.addEventListener("resize", sizeColumns);
   sizeColumns();
@@ -288,7 +290,6 @@
     // Listened for on the header: when one photo takes another's place under
     // the pointer, the move from one to the other is not a hover or a leave.
     const isPhoto = (el) => !!(el && el.classList && el.classList.contains("photo"));
-    const me = photo.parentElement;
     me.addEventListener("mouseover", (e) => {
       if (isPhoto(e.target) && !isPhoto(e.relatedTarget)) showPhoto(another());
     });

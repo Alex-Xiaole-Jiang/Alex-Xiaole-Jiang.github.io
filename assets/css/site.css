@@ -175,6 +175,7 @@ body {
       -webkit-backdrop-filter: blur(var(--frost)); backdrop-filter: blur(var(--frost));
     }
     .me::after, .list::after { inset: calc(var(--feather) - 2rem); }
+    @media (min-width: 57em) { .me::after { inset: calc(var(--gap) + var(--feather) - 2rem) calc(var(--bar-gap) + var(--scrollbar, 0px) + var(--feather) - 2rem) calc(var(--gap) + var(--feather) - 2rem) calc(var(--gap) + var(--feather) - 2rem); } }
   }
   @media (min-width: 36em) and (max-width: 56.99em) {
     .me::after { bottom: 0; }
@@ -218,6 +219,46 @@ img { max-width: 100%; height: auto; }
   margin: var(--top) 0 0;
 }
 .mobile-nav { display: none; }
+/* Beside the list the column is a box like the other two, capped by the
+   viewport: on a short screen (a laptop's) it scrolls instead of running past
+   the window's bottom, and ends as far from the bottom as it starts from the
+   top. The bar sits --bar-gap right of the photo; site.js measures its width
+   into --scrollbar and sets .scrolled and .more, which fade the text along the
+   top edge once scrolled and along the bottom while there is more. */
+@media screen and (min-width: 57em) {
+  .me {
+    --gap: 0.25rem;      /* room for a focus ring inside the box */
+    --bar-gap: 0.5rem;
+    top: calc(var(--top) - var(--gap));
+    margin: calc(var(--top) - var(--gap)) calc(-1 * (var(--bar-gap) + var(--scrollbar, 0px))) 0 calc(-1 * var(--gap));
+  }
+  /* the pane stays where it was: 2rem past the text */
+  .me::before { inset: calc(var(--gap) - 2rem) calc(var(--bar-gap) + var(--scrollbar, 0px) - 2rem) calc(var(--gap) - 2rem) calc(var(--gap) - 2rem); }
+  .me > .scroll {
+    padding: var(--gap) var(--bar-gap) var(--gap) var(--gap);
+    max-height: calc(100vh - 2 * var(--top) + 2 * var(--gap));
+    max-height: calc(100dvh - 2 * var(--top) + 2 * var(--gap));
+    overflow-y: auto;
+    --m-bar: linear-gradient(#000, #000) right top / var(--scrollbar, 0px) 100% no-repeat;
+    --m-top: linear-gradient(transparent, #000 1rem);
+    --m-bottom: linear-gradient(to top, transparent, #000 2.5rem);
+  }
+  /* the bar's room is kept only once site.js can measure it, or it would come out of the column */
+  .js .me > .scroll { scrollbar-gutter: stable; }
+  .me > .scroll.scrolled, .me > .scroll.more {
+    -webkit-mask: var(--mask); -webkit-mask-composite: source-over;
+    mask: var(--mask); mask-composite: add;
+  }
+  .me > .scroll.scrolled { --mask: var(--m-bar), var(--m-top); }
+  .me > .scroll.more { --mask: var(--m-bar), var(--m-bottom); }
+  .me > .scroll.scrolled.more {
+    --mask: var(--m-bar), var(--m-top), var(--m-bottom);
+    -webkit-mask-composite: source-over, source-in;
+    mask-composite: add, intersect;
+  }
+}
+/* Stacked above the list, the name block isn't a box: its parts lie straight on the header's grid. */
+@media not all and (min-width: 57em) { .me > .scroll { display: contents; } }
 .me .photo { display: block; width: var(--side); aspect-ratio: 1; object-fit: cover; background: var(--photo-bg); }
 .me .photo[hidden] { display: none; }   /* the photos not shown (site.js) */
 .me h1 { font-size: 1.9rem; font-weight: 400; line-height: 1.15; margin: 1.1rem 0 0.4rem; }
@@ -236,7 +277,7 @@ img { max-width: 100%; height: auto; }
    the text and nothing to animate. [play] is for those whose system asks
    for reduced motion, which holds the background still. */
 .switches, .unbare, .motion-switch { display: none; }
-.js .me .switches { display: block; margin: 0.9rem 0 0; color: var(--gray); font-size: var(--type-small); white-space: nowrap; }
+.js .me .switches { display: block; margin: 0.9rem 0 0; color: var(--gray); font-size: var(--type-small); }
 .switch-item { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) and (min-width: 36em) { .motion-switch { display: inline; } }
 @media not all and (min-width: 36em) { .bare-switch { display: none; } }
