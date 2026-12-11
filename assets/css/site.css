@@ -243,8 +243,11 @@ img { max-width: 100%; height: auto; }
     --m-top: linear-gradient(transparent, #000 1rem);
     --m-bottom: linear-gradient(to top, transparent, #000 2.5rem);
   }
-  /* the bar's room is kept only once site.js can measure it, or it would come out of the column */
-  .js .me > .scroll { scrollbar-gutter: stable; }
+  /* No bar beside so narrow a column: the wheel, a swipe and the keyboard
+     scroll it, and the cut at the window's bottom (two columns) or the fade
+     (three) says there is more. */
+  .me > .scroll { scrollbar-width: none; }
+  .me > .scroll::-webkit-scrollbar { display: none; }
 }
 /* Beside a list that scrolls in a box (three columns) the column fades as
    that box does. */
