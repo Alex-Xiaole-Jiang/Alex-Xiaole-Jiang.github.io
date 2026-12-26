@@ -1,5 +1,5 @@
 ---
-# meta: ICLR 2027, under review · co-first author
+# meta: co-first author
 ---
 The usual JEPA-style planning world model rolls out autoregressively, and that brings the standard problems of an RNN-like loop: errors accumulate along the rollout, and in gradient-based planning every step's Jacobian enters one long product, leaving a badly conditioned optimization problem. *k*-WM avoids the loop. Given a few context frames and $k$ actions, the world model predicts all $k$ future states at once; $k=1$ recovers the usual next-step world model. This change improves planning, and, more surprisingly, it also improves the latent geometry without any human prior. The last plot below is one example; the [project page](https://anon-k-wm.github.io/) has more analysis.
 

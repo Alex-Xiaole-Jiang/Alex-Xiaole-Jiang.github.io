@@ -17,9 +17,7 @@
   papers:
     - id: kwm
       title: "<i>k</i>-WM: Predicting <i>k</i> Steps at Once for Long-Horizon Planning with World Models"
-      under_review: true
       authors: "X. A. Jiang*, Y. Wang*, L. Pinto, Y. LeCun, G. Zhou"
-      venue: ICLR 2027 submission.
       links:
         website: https://anon-k-wm.github.io/
 
