@@ -289,6 +289,7 @@
   if (manyPhotos) {
     // Listened for on the header: when one photo takes another's place under
     // the pointer, the move from one to the other is not a hover or a leave.
+    const me = photo.closest(".me");
     const isPhoto = (el) => !!(el && el.classList && el.classList.contains("photo"));
     me.addEventListener("mouseover", (e) => {
       if (isPhoto(e.target) && !isPhoto(e.relatedTarget)) showPhoto(another());
